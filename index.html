@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش کار خط گرم</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Tahoma', 'Arial', sans-serif;
+        background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .container {
+        background: #fff;
+        width: 100%;
+        max-width: 850px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+        padding: 30px 35px 40px;
+        margin: 20px 0;
+    }
+
+    h1 { text-align: center; color: #1a3a5c; font-size: 26px; margin-bottom: 8px; font-weight: 700; }
+
+    .subtitle {
+        text-align: center; color: #c0392b; font-size: 14px; margin-bottom: 25px;
+        font-weight: 600; background: #fdecea; padding: 8px 15px; border-radius: 8px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    label { display: block; font-size: 14px; font-weight: 600; color: #2c3e50; margin-bottom: 6px; }
+    label .required { color: #e74c3c; margin-right: 3px; }
+
+    input[type="text"], input[type="number"], select, textarea {
+        width: 100%; padding: 10px 12px;
+        font-family: 'Tahoma', sans-serif; font-size: 14px;
+        border: 1.5px solid #cbd5e0; border-radius: 8px;
+        background: #f8fafc; color: #2d3748;
+        transition: border-color .2s, box-shadow .2s; outline: none; direction: rtl;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49,130,206,.15); background: #fff;
+    }
+
+    select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234a5568' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left 12px center;
+        padding-left: 32px;
+        line-height: 2.2;
+        height: 46px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    textarea { min-height: 90px; resize: vertical; line-height: 1.7; }
+
+    .section-title {
+        font-size: 16px; font-weight: 700; color: #1a3a5c;
+        margin: 25px 0 15px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0;
+    }
+
+    .date-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .date-row .form-group { flex: 1; min-width: 110px; margin-bottom: 0; }
+
+    .date-row select {
+        height: 48px; padding-top: 12px; padding-bottom: 12px;
+        padding-right: 14px; font-size: 15px; font-weight: 600;
+        text-align: right; line-height: 1.6;
+    }
+
+    .btn-today {
+        padding: 0 14px; height: 48px; background: #ebf8ff; color: #2b6cb0;
+        border: 1.5px solid #90cdf4; border-radius: 8px; cursor: pointer;
+        font-family: 'Tahoma', sans-serif; font-size: 13px; font-weight: 600;
+        white-space: nowrap; transition: background .2s;
+    }
+    .btn-today:hover { background: #bee3f8; }
+
+    .activity-hint {
+        background: #ebf8ff; border: 1px solid #90cdf4; color: #2c5282;
+        padding: 10px 14px; border-radius: 8px; font-size: 13px;
+        margin-bottom: 15px; line-height: 1.8;
+    }
+
+    .activity-row {
+        background: #f7fafc; border: 1.5px solid #e2e8f0; border-radius: 10px;
+        padding: 15px; margin-bottom: 15px; transition: border-color .2s;
+    }
+    .activity-row:focus-within { border-color: #3182ce; }
+
+    .activity-header {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+
+    .activity-number {
+        font-size: 14px; font-weight: 700; color: #1a3a5c;
+        background: #e2e8f0; padding: 4px 12px; border-radius: 6px;
+    }
+
+    .btn-remove {
+        background: #fed7d7; color: #c53030; border: none;
+        padding: 6px 12px; border-radius: 6px; font-family: 'Tahoma', sans-serif;
+        font-size: 12px; font-weight: 600; cursor: pointer; transition: background .2s;
+    }
+    .btn-remove:hover { background: #feb2b2; }
+
+    .activity-main { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+    .activity-main .form-group { margin-bottom: 0; }
+    .activity-main .fg-type { flex: 3; min-width: 220px; }
+    .activity-main .fg-count { flex: 1; min-width: 120px; }
+
+    .unit-badge {
+        display: inline-block; background: #c6f6d5; color: #22543d;
+        font-size: 12px; font-weight: 700; padding: 3px 10px;
+        border-radius: 6px; margin-right: 6px;
+    }
+
+    .btn-add-activity {
+        width: 100%; padding: 12px; background: #edf2f7; color: #2b5a8a;
+        font-family: 'Tahoma', sans-serif; font-size: 14px; font-weight: 700;
+        border: 1.5px dashed #a0aec0; border-radius: 10px; cursor: pointer;
+        transition: background .2s, border-color .2s;
+    }
+    .btn-add-activity:hover { background: #e2e8f0; border-color: #3182ce; }
+
+    .btn-primary {
+        width: 100%; padding: 14px;
+        background: linear-gradient(135deg, #1a3a5c, #2b5a8a); color: #fff;
+        font-family: 'Tahoma', sans-serif; font-size: 16px; font-weight: 700;
+        border: none; border-radius: 10px; cursor: pointer; margin-top: 25px;
+        transition: transform .15s, box-shadow .2s;
+        box-shadow: 0 4px 12px rgba(26,58,92,.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,58,92,.4); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+        width: 100%; padding: 10px; background: transparent; color: #718096;
+        font-family: 'Tahoma', sans-serif; font-size: 13px;
+        border: 1.5px solid #cbd5e0; border-radius: 8px; cursor: pointer; margin-top: 10px;
+        transition: background .2s, color .2s;
+    }
+    .btn-secondary:hover { background: #f7fafc; color: #4a5568; }
+
+    .btn-share {
+        width: 100%; padding: 16px;
+        background: linear-gradient(135deg, #e67e22, #d35400); color: #fff;
+        font-family: 'Tahoma', sans-serif; font-size: 17px; font-weight: 700;
+        border: none; border-radius: 10px; cursor: pointer; margin-top: 10px;
+        transition: transform .15s, box-shadow .2s;
+        box-shadow: 0 4px 12px rgba(230,126,34,.35);
+    }
+    .btn-share:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(230,126,34,.45); }
+    .btn-share:active { transform: translateY(0); }
+    .btn-share:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .success-message {
+        display: none; text-align: center; padding: 20px;
+        background: #e6fffa; border: 1.5px solid #38b2ac; border-radius: 10px;
+        color: #234e52; font-weight: 600; margin-top: 20px; line-height: 2;
+        font-size: 15px;
+    }
+    .success-message.show { display: block; }
+
+    .btn-exit {
+        width: 100%; padding: 14px; margin-top: 10px;
+        background: linear-gradient(135deg, #c53030, #9b2c2c); color: #fff;
+        font-family: 'Tahoma', sans-serif; font-size: 16px; font-weight: 700;
+        border: none; border-radius: 10px; cursor: pointer;
+        transition: transform .15s, box-shadow .2s;
+        box-shadow: 0 4px 12px rgba(197,48,48,.3);
+        display: none;
+    }
+    .btn-exit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(197,48,48,.4); }
+    .btn-exit.show { display: block; }
+
+    .error-message { color: #e74c3c; font-size: 12px; margin-top: 4px; display: none; }
+    .error-message.show { display: block; }
+    .invalid { border-color: #e74c3c !important; background: #fff5f5 !important; }
+
+    #previewPage { display: none; }
+
+    .preview-box {
+        background: #f7fafc; border: 2px solid #cbd5e0; border-radius: 12px;
+        padding: 20px 25px; margin-bottom: 20px; line-height: 2.2;
+        font-size: 14px; color: #2d3748;
+    }
+    .preview-box h2 {
+        font-size: 16px; color: #1a3a5c; margin-bottom: 12px;
+        padding-bottom: 8px; border-bottom: 1.5px dashed #cbd5e0;
+        text-align: center;
+    }
+    .preview-row { display: flex; gap: 10px; margin-bottom: 6px; }
+    .preview-label { font-weight: 700; color: #2c5282; min-width: 110px; }
+    .preview-value { flex: 1; }
+
+    .preview-activities-table {
+        width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px;
+    }
+    .preview-activities-table th, .preview-activities-table td {
+        border: 1px solid #cbd5e0; padding: 8px 10px; text-align: center;
+    }
+    .preview-activities-table th { background: #edf2f7; color: #1a3a5c; }
+    .preview-activities-table td:first-child,
+    .preview-activities-table th:first-child { text-align: right; }
+
+    .report-text-box {
+        background: #fff; border: 1.5px solid #cbd5e0; border-radius: 10px;
+        padding: 15px; margin-top: 10px; font-family: 'Tahoma', monospace;
+        font-size: 13px; line-height: 1.9; white-space: pre-wrap;
+        color: #2d3748; max-height: 400px; overflow-y: auto;
+        direction: rtl; text-align: right;
+        user-select: all; cursor: text;
+    }
+
+    .loading-overlay {
+        display: none; position: fixed; inset: 0; background: rgba(255,255,255,.85);
+        z-index: 999; justify-content: center; align-items: center;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+        width: 50px; height: 50px; border: 5px solid #e2e8f0;
+        border-top-color: #3182ce; border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .exit-screen {
+        display: flex; justify-content: center; align-items: center;
+        min-height: 100vh; font-family: Tahoma, sans-serif;
+        background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+        color: #1a3a5c; text-align: center; padding: 20px;
+    }
+    .exit-screen h2 { font-size: 22px; margin-bottom: 10px; }
+    .exit-screen p { font-size: 15px; color: #4a5568; }
+
+    .toast-box {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        background: #1a3a5c; color: #fff; padding: 12px 20px;
+        border-radius: 10px; font-family: Tahoma, sans-serif;
+        font-size: 14px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        max-width: 90%; text-align: center; line-height: 1.8;
+        animation: toastIn .3s ease;
+    }
+    @keyframes toastIn {
+        from { opacity: 0; transform: translate(-50%, 20px); }
+        to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @media (max-width: 600px) {
+        .container { padding: 20px 18px 30px; }
+        h1 { font-size: 20px; }
+        .activity-main { flex-direction: column; }
+        .activity-main .form-group { width: 100%; }
+        .preview-row { flex-direction: column; gap: 2px; }
+        .date-row { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div id="formPage">
+        <h1>📋 گزارش کار خط گرم</h1>
+        <div class="subtitle">⚠️ گزارش کار حتماً توسط سرپرست گروه تکمیل شود</div>
+
+        <form id="workReportForm" novalidate>
+
+            <div class="form-group">
+                <label>تاریخ <span class="required">*</span></label>
+                <div class="date-row">
+                    <div class="form-group">
+                        <select id="year" required><option value="">سال</option></select>
+                    </div>
+                    <div class="form-group">
+                        <select id="month" required><option value="">ماه</option></select>
+                    </div>
+                    <div class="form-group">
+                        <select id="day" required><option value="">روز</option></select>
+                    </div>
+                    <div class="form-group" style="flex:0 0 auto;">
+                        <button type="button" class="btn-today" id="btnToday">امروز</button>
+                    </div>
+                </div>
+                <span class="error-message" id="err-date">لطفاً تاریخ را کامل انتخاب کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>امور <span class="required">*</span></label>
+                <select id="department" required><option value="">انتخاب کنید</option></select>
+                <span class="error-message" id="err-department">لطفاً امور را انتخاب کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>فیدر <span class="required">*</span></label>
+                <input type="text" id="feeder" placeholder="نام فیدر را وارد کنید" required>
+                <span class="error-message" id="err-feeder">لطفاً فیدر را وارد کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>گروه و خودرو سنگین <span class="required">*</span></label>
+                <select id="vehicleGroup" required><option value="">انتخاب کنید</option></select>
+                <span class="error-message" id="err-vehicleGroup">لطفاً گروه و خودرو را انتخاب کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>سرپرست گروه <span class="required">*</span></label>
+                <select id="teamLeader" required><option value="">انتخاب کنید</option></select>
+                <span class="error-message" id="err-teamLeader">لطفاً سرپرست گروه را انتخاب کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>برقکار اول <span class="required">*</span></label>
+                <select id="electrician1" required><option value="">انتخاب کنید</option></select>
+                <span class="error-message" id="err-electrician1">لطفاً برقکار اول را انتخاب کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>برقکار دوم <span class="required">*</span></label>
+                <select id="electrician2" required><option value="">انتخاب کنید</option></select>
+                <span class="error-message" id="err-electrician2">لطفاً برقکار دوم را انتخاب کنید</span>
+            </div>
+
+            <div class="form-group">
+                <label>راننده <span class="required">*</span></label>
+                <select id="driver" required><option value="">انتخاب کنید</option></select>
+                <span class="error-message" id="err-driver">لطفاً راننده را انتخاب کنید</span>
+            </div>
+
+            <div class="section-title">🔧 فعالیت‌های انجام شده</div>
+
+            <div class="activity-hint">
+                💡 <strong>راهنما:</strong> ابتدا فعالیت انجام‌شده را از کشویی زیر انتخاب کنید و
+                <strong>تعداد</strong> آن را وارد نمایید (حداکثر ۶۰).
+                اگر در این روز <strong>بیش از یک فعالیت</strong> انجام شده، روی دکمه
+                «➕ افزودن فعالیت دیگر» کلیک کنید.
+            </div>
+
+            <div id="activitiesContainer"></div>
+
+            <button type="button" class="btn-add-activity" id="btnAddActivity">
+                ➕ افزودن فعالیت دیگر
+            </button>
+
+            <div class="form-group" style="margin-top:25px;">
+                <label>آدرس و توضیحات <span class="required">*</span></label>
+                <textarea id="addressDescription" placeholder="آدرس و توضیحات را وارد کنید..." required></textarea>
+                <span class="error-message" id="err-addressDescription">لطفاً آدرس و توضیحات را وارد کنید</span>
+            </div>
+
+            <button type="submit" class="btn-primary">✅ تأیید و مشاهده پیش‌نمایش</button>
+            <button type="reset" class="btn-secondary">🔄 پاک کردن فرم</button>
+        </form>
+    </div>
+
+    <div id="previewPage">
+        <h1>👁️ پیش‌نمایش گزارش</h1>
+        <div class="subtitle">لطفاً اطلاعات زیر را بررسی کنید و در صورت تأیید، گزارش را ارسال نمایید</div>
+
+        <div class="preview-box" id="previewContent"></div>
+
+        <div class="section-title">📄 متن گزارش</div>
+        <div class="report-text-box" id="reportTextBox"></div>
+
+        <button type="button" class="btn-share" id="btnShareReport">
+            📤 اشتراک‌گذاری گزارش
+        </button>
+
+        <button type="button" class="btn-secondary" id="btnBackToForm">
+            🔙 بازگشت و ویرایش
+        </button>
+
+        <div class="success-message" id="sendSuccessMsg">✅ گزارش با موفقیت ارسال شد</div>
+
+        <button type="button" class="btn-exit" id="btnExitApp">
+            🚪 خروج از برنامه
+        </button>
+
+        <div class="success-message" id="sendErrorMsg" style="background:#fff5f5;border-color:#e74c3c;color:#742a2a;">
+            ❌ خطا در ثبت گزارش در گوگل شیت. لطفاً تنظیمات وب‌هوک را بررسی کنید.
+        </div>
+    </div>
+
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<script>
+/* ================================================================
+   ⚙️ تنظیمات
+   ================================================================ */
+const CONFIG = {
+    SHEETS_WEBHOOK: 'https://script.google.com/macros/s/AKfycbwKfLuSsta7WCLxCpR57g2j-wJ58CylD40gdplugUy8i4HKmG9e8-mgRa3cg318VYCDfQ/exec'
+};
+
+/* ================================================================
+   🌐 لیست‌های پویا
+   ================================================================ */
+let ACTIVITIES   = [];
+let TEAMLEADERS  = [];
+let ELECTRICIANS = [];
+let DRIVERS      = [];
+let DEPARTMENTS  = [];
+let VEHICLES     = [];
+
+const PERSIAN_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+/* ================================================================
+   🔢 تبدیل اعداد فارسی/عربی به انگلیسی
+   ================================================================ */
+const PERSIAN_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const ARABIC_DIGITS  = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+
+function toEnglishDigits(str) {
+    if (str === null || str === undefined) return '';
+    let s = String(str);
+    for (let i = 0; i < 10; i++) {
+        s = s.replace(new RegExp(PERSIAN_DIGITS[i], 'g'), i);
+        s = s.replace(new RegExp(ARABIC_DIGITS[i], 'g'), i);
+    }
+    return s;
+}
+
+function toPersianNum(n) {
+    const p = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    return String(n).replace(/\d/g, d => p[d]);
+}
+
+/* ================================================================
+   🔢 توابع کمکی
+   ================================================================ */
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+}
+
+function showToast(msg) {
+    document.querySelectorAll('.toast-box').forEach(t => t.remove());
+    const t = document.createElement('div');
+    t.className = 'toast-box';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => {
+        t.style.transition = 'opacity .3s';
+        t.style.opacity = '0';
+        setTimeout(() => t.remove(), 300);
+    }, 3500);
+}
+
+function populateSelect(id, items) {
+    const s = document.getElementById(id);
+    while (s.options.length > 1) s.remove(1);
+    items.forEach(item => {
+        const o = document.createElement('option');
+        o.value = item; o.textContent = item;
+        s.appendChild(o);
+    });
+}
+
+function fillSelect(id, items) {
+    const s = document.getElementById(id);
+    s.innerHTML = '<option value="">انتخاب کنید</option>';
+    items.forEach(item => {
+        const o = document.createElement('option');
+        o.value = item; o.textContent = item;
+        s.appendChild(o);
+    });
+}
+
+function gregorianToJalali(gy, gm, gd) {
+    const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100)
+             + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) {
+        jy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+    }
+    const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return { jy, jm, jd };
+}
+
+function setTodayDate() {
+    const now = new Date();
+    const j = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    document.getElementById('year').value = j.jy;
+    document.getElementById('month').value = PERSIAN_MONTHS[j.jm - 1];
+    updateDays();
+    document.getElementById('day').value = j.jd;
+}
+
+/* ================================================================
+   🌐 بارگذاری از سرور (با Retry + Timeout)
+   ================================================================ */
+async function bootstrapFromServer(maxRetries = 3) {
+    const url = `${CONFIG.SHEETS_WEBHOOK}?action=bootstrap&_t=${Date.now()}`;
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            const res = await fetch(url, {
+                method: 'GET',
+                redirect: 'follow',
+                cache: 'no-store',
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'خطا در بارگذاری');
+
+            ACTIVITIES   = data.activities   || [];
+            TEAMLEADERS  = data.teamLeaders  || [];
+            ELECTRICIANS = data.electricians || [];
+            DRIVERS      = data.drivers      || [];
+            DEPARTMENTS  = data.departments  || [];
+            VEHICLES     = data.vehicles     || [];
+            return true;
+
+        } catch (err) {
+            console.warn(`تلاش ${attempt} ناموفق:`, err.message);
+            if (attempt < maxRetries) {
+                showToast(`⏳ اتصال به سرور... تلاش ${attempt + 1} از ${maxRetries}`);
+                await new Promise(r => setTimeout(r, 1500 * attempt));
+            } else {
+                throw err;
+            }
+        }
+    }
+}
+
+/* ================================================================
+   🧱 ساخت ردیف فعالیت
+   ================================================================ */
+let activityCounter = 0;
+
+function createActivityRow() {
+    activityCounter++;
+    const row = document.createElement('div');
+    row.className = 'activity-row';
+
+    let opts = '<option value="">انتخاب کنید</option>';
+    ACTIVITIES.forEach(a => {
+        opts += `<option value="${esc(a.name)}" data-code="${esc(a.code)}" data-unit="${esc(a.unit)}">${esc(a.name)}  |  ${esc(a.unit)}</option>`;
+    });
+
+    row.innerHTML = `
+        <div class="activity-header">
+            <span class="activity-number">فعالیت ${toPersianNum(activityCounter)}</span>
+            <button type="button" class="btn-remove" style="display:none;">🗑️ حذف</button>
+        </div>
+        <div class="activity-main">
+            <div class="form-group fg-type">
+                <label>نوع فعالیت <span class="required">*</span></label>
+                <select class="activity-type" required>${opts}</select>
+                <span class="error-message err-type">لطفاً نوع فعالیت را انتخاب کنید</span>
+            </div>
+            <div class="form-group fg-count">
+                <label>تعداد <span class="required">*</span> <span class="unit-badge" style="display:none;"></span></label>
+                <input type="number" class="activity-count" min="1" max="60" step="1" placeholder="تعداد" inputmode="numeric" required>
+                <span class="error-message err-count">لطفاً تعداد را وارد کنید (عدد مثبت)</span>
+            </div>
+        </div>
+    `;
+
+    const typeSelect = row.querySelector('.activity-type');
+    const unitBadge = row.querySelector('.unit-badge');
+    const countInput = row.querySelector('.activity-count');
+
+    typeSelect.addEventListener('change', function() {
+        const sel = this.options[this.selectedIndex];
+        const unit = sel.dataset.unit;
+        if (unit) {
+            unitBadge.textContent = `واحد: ${unit}`;
+            unitBadge.style.display = 'inline-block';
+            countInput.placeholder = `تعداد (${unit})`;
+        } else {
+            unitBadge.style.display = 'none';
+            countInput.placeholder = 'تعداد';
+        }
+        this.classList.remove('invalid');
+        row.querySelector('.err-type').classList.remove('show');
+    });
+
+    countInput.addEventListener('input', function() {
+        const converted = toEnglishDigits(this.value);
+        if (converted !== this.value) {
+            this.value = converted;
+        }
+        if (this.value && Number(this.value) > 60) {
+            this.value = 60;
+            showToast('⚠️ حداکثر تعداد ۶۰ است');
+        }
+        this.classList.remove('invalid');
+        row.querySelector('.err-count').classList.remove('show');
+    });
+
+    row.querySelector('.btn-remove').addEventListener('click', function() {
+        row.remove();
+        renumberActivities();
+        updateRemoveButtons();
+    });
+
+    return row;
+}
+
+function renumberActivities() {
+    const rows = document.querySelectorAll('.activity-row');
+    rows.forEach((row, i) => {
+        row.querySelector('.activity-number').textContent = `فعالیت ${toPersianNum(i + 1)}`;
+    });
+}
+
+function updateRemoveButtons() {
+    const rows = document.querySelectorAll('.activity-row');
+    rows.forEach((row, i) => {
+        row.querySelector('.btn-remove').style.display = (i === 0) ? 'none' : 'inline-block';
+    });
+}
+
+function addActivity() {
+    document.getElementById('activitiesContainer').appendChild(createActivityRow());
+    updateRemoveButtons();
+}
+
+/* ================================================================
+   🚀 راه‌اندازی
+   ================================================================ */
+document.addEventListener('DOMContentLoaded', async function() {
+    let loaded = false;
+    try {
+        loaded = await bootstrapFromServer();
+    } catch (err) {
+        console.error('خطا در بارگذاری:', err);
+        showToast('⚠️ اتصال به سرور برقرار نشد — دکمه «تلاش مجدد» را بزنید');
+    }
+
+    const currentJY = gregorianToJalali(new Date().getFullYear(), 1, 1).jy;
+    const yearSel = document.getElementById('year');
+    for (let y = currentJY - 2; y <= currentJY + 2; y++) {
+        const o = document.createElement('option');
+        o.value = y; o.textContent = toPersianNum(y);
+        yearSel.appendChild(o);
+    }
+
+    const monthSel = document.getElementById('month');
+    PERSIAN_MONTHS.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m;
+        monthSel.appendChild(o);
+    });
+
+    updateDays();
+
+    function fillAllSelects() {
+        populateSelect('teamLeader',   TEAMLEADERS);
+        populateSelect('electrician1', ELECTRICIANS);
+        populateSelect('electrician2', ELECTRICIANS);
+        populateSelect('driver',       DRIVERS);
+        fillSelect('department',       DEPARTMENTS);
+        fillSelect('vehicleGroup',     VEHICLES);
+    }
+
+    fillAllSelects();
+    setTodayDate();
+    addActivity();
+
+    document.getElementById('btnToday').addEventListener('click', setTodayDate);
+    document.getElementById('month').addEventListener('change', updateDays);
+
+    // ⭐ اگه سرور جواب نداد، دکمه تلاش مجدد اضافه کن
+    if (!loaded) {
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.id = 'btnRetryBootstrap';
+        retryBtn.textContent = '🔄 تلاش مجدد برای بارگذاری لیست‌ها';
+        retryBtn.style.cssText =
+            'width:100%;padding:12px;margin-top:15px;background:#edf2f7;' +
+            'color:#2b5a8a;border:1.5px solid #90cdf4;border-radius:10px;' +
+            'cursor:pointer;font-family:Tahoma;font-size:14px;font-weight:700;';
+        retryBtn.onclick = async () => {
+            retryBtn.disabled = true;
+            retryBtn.textContent = '⏳ در حال تلاش...';
+            try {
+                await bootstrapFromServer();
+                fillAllSelects();
+                // فعالیت‌های ردیف اول رو هم دوباره پر کن
+                const firstSelect = document.querySelector('.activity-type');
+                if (firstSelect) {
+                    let opts = '<option value="">انتخاب کنید</option>';
+                    ACTIVITIES.forEach(a => {
+                        opts += `<option value="${esc(a.name)}" data-code="${esc(a.code)}" data-unit="${esc(a.unit)}">${esc(a.name)}  |  ${esc(a.unit)}</option>`;
+                    });
+                    firstSelect.innerHTML = opts;
+                }
+                retryBtn.remove();
+                showToast('✅ لیست‌ها بارگذاری شد');
+            } catch (e) {
+                retryBtn.disabled = false;
+                retryBtn.textContent = '🔄 تلاش مجدد برای بارگذاری لیست‌ها';
+                showToast('⚠️ همچنان خطا — اتصال اینترنت را بررسی کنید');
+            }
+        };
+        document.getElementById('formPage').insertBefore(
+            retryBtn,
+            document.getElementById('activitiesContainer')
+        );
+    }
+});
+
+function updateDays() {
+    const m = document.getElementById('month').value;
+    const daySel = document.getElementById('day');
+    const cur = daySel.value;
+    daySel.innerHTML = '<option value="">روز</option>';
+    let maxDay = 31;
+    if (m) {
+        const idx = PERSIAN_MONTHS.indexOf(m);
+        maxDay = idx < 6 ? 31 : (idx < 11 ? 30 : 29);
+    }
+    for (let i = 1; i <= maxDay; i++) {
+        const o = document.createElement('option');
+        o.value = i; o.textContent = toPersianNum(i);
+        daySel.appendChild(o);
+    }
+    if (cur && Number(cur) <= maxDay) daySel.value = cur;
+}
+
+document.getElementById('btnAddActivity').addEventListener('click', addActivity);
+
+/* ================================================================
+   ✅ تأیید فرم و پیش‌نمایش
+   ================================================================ */
+const form = document.getElementById('workReportForm');
+let currentReportData = null;
+
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+    document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+
+    let isValid = true;
+
+    const y = document.getElementById('year').value;
+    const m = document.getElementById('month').value;
+    const d = document.getElementById('day').value;
+    if (!y || !m || !d) {
+        document.getElementById('err-date').classList.add('show');
+        isValid = false;
+    }
+
+    const requiredFields = [
+        { id: 'department', err: 'err-department' },
+        { id: 'feeder', err: 'err-feeder' },
+        { id: 'vehicleGroup', err: 'err-vehicleGroup' },
+        { id: 'teamLeader', err: 'err-teamLeader' },
+        { id: 'electrician1', err: 'err-electrician1' },
+        { id: 'electrician2', err: 'err-electrician2' },
+        { id: 'driver', err: 'err-driver' },
+        { id: 'addressDescription', err: 'err-addressDescription' }
+    ];
+
+    requiredFields.forEach(f => {
+        const el = document.getElementById(f.id);
+        if (!el.value.trim()) {
+            el.classList.add('invalid');
+            document.getElementById(f.err).classList.add('show');
+            isValid = false;
+        }
+    });
+
+    const rows = document.querySelectorAll('.activity-row');
+    const activities = [];
+
+    rows.forEach((row, idx) => {
+        const typeSel = row.querySelector('.activity-type');
+        const countInput = row.querySelector('.activity-count');
+        const errType = row.querySelector('.err-type');
+        const errCount = row.querySelector('.err-count');
+
+        const typeVal = typeSel.value.trim();
+        const countVal = toEnglishDigits(countInput.value.trim());
+
+        if (idx > 0 && !typeVal && !countVal) return;
+
+        if (!typeVal) {
+            typeSel.classList.add('invalid');
+            errType.classList.add('show');
+            isValid = false;
+        }
+
+        const countNum = Number(countVal);
+        if (!countVal || isNaN(countNum) || countNum <= 0 || countNum > 60) {
+            countInput.classList.add('invalid');
+            errCount.textContent = countNum > 60
+                ? 'تعداد نمی‌تواند بیشتر از ۶۰ باشد'
+                : 'لطفاً تعداد را وارد کنید (عدد مثبت)';
+            errCount.classList.add('show');
+            isValid = false;
+        }
+
+        if (typeVal) {
+            const sel = typeSel.options[typeSel.selectedIndex];
+            activities.push({
+                code: sel.dataset.code || '',
+                name: typeVal,
+                unit: sel.dataset.unit || '',
+                count: countVal
+            });
+        }
+    });
+
+    if (!isValid) {
+        const first = document.querySelector('.invalid');
+        if (first) {
+            first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            first.focus();
+        }
+        return;
+    }
+
+    const dateEnglish = `${y}/${PERSIAN_MONTHS.indexOf(m)+1}/${d}`;
+
+    currentReportData = {
+        date: { year: y, month: m, day: d },
+        dateString: dateEnglish,
+        department: document.getElementById('department').value,
+        feeder: document.getElementById('feeder').value,
+        vehicleGroup: document.getElementById('vehicleGroup').value,
+        teamLeader: document.getElementById('teamLeader').value,
+        electrician1: document.getElementById('electrician1').value,
+        electrician2: document.getElementById('electrician2').value,
+        driver: document.getElementById('driver').value,
+        activities: activities,
+        addressDescription: document.getElementById('addressDescription').value,
+        createdAt: new Date().toISOString()
+    };
+
+    showPreview(currentReportData);
+});
+
+/* ================================================================
+   👁️ نمایش پیش‌نمایش
+   ================================================================ */
+function showPreview(data) {
+    let actRows = '';
+    data.activities.forEach((a, i) => {
+        actRows += `
+            <tr>
+                <td>${toPersianNum(i + 1)}</td>
+                <td>${esc(a.name)}</td>
+                <td>${esc(a.count)}</td>
+                <td>${esc(a.unit)}</td>
+            </tr>`;
+    });
+
+    document.getElementById('previewContent').innerHTML = `
+        <h2>📋 گزارش کار خط گرم</h2>
+        <div class="preview-row"><span class="preview-label">تاریخ:</span><span class="preview-value">${esc(data.dateString)}</span></div>
+        <div class="preview-row"><span class="preview-label">امور:</span><span class="preview-value">${esc(data.department)}</span></div>
+        <div class="preview-row"><span class="preview-label">فیدر:</span><span class="preview-value">${esc(data.feeder)}</span></div>
+        <div class="preview-row"><span class="preview-label">گروه و خودرو:</span><span class="preview-value">${esc(data.vehicleGroup)}</span></div>
+        <div class="preview-row"><span class="preview-label">سرپرست گروه:</span><span class="preview-value">${esc(data.teamLeader)}</span></div>
+        <div class="preview-row"><span class="preview-label">برقکار اول:</span><span class="preview-value">${esc(data.electrician1)}</span></div>
+        <div class="preview-row"><span class="preview-label">برقکار دوم:</span><span class="preview-value">${esc(data.electrician2)}</span></div>
+        <div class="preview-row"><span class="preview-label">راننده:</span><span class="preview-value">${esc(data.driver)}</span></div>
+        <div class="preview-row"><span class="preview-label">آدرس و توضیحات:</span><span class="preview-value">${esc(data.addressDescription)}</span></div>
+
+        <h2 style="margin-top:15px;">🔧 فعالیت‌های انجام شده</h2>
+        <table class="preview-activities-table">
+            <thead>
+                <tr><th>#</th><th>نوع فعالیت</th><th>تعداد</th><th>واحد</th></tr>
+            </thead>
+            <tbody>${actRows}</tbody>
+        </table>
+    `;
+
+    document.getElementById('reportTextBox').textContent = buildReportText(data);
+
+    // ⭐ ریست دکمه اشتراک‌گذاری (برای گزارش جدید)
+    const shareBtn = document.getElementById('btnShareReport');
+    shareBtn.style.display = '';
+    shareBtn.disabled = false;
+    shareBtn.textContent = '📤 اشتراک‌گذاری گزارش';
+
+    document.getElementById('formPage').style.display = 'none';
+    document.getElementById('previewPage').style.display = 'block';
+    document.getElementById('sendSuccessMsg').classList.remove('show');
+    document.getElementById('sendErrorMsg').classList.remove('show');
+    document.getElementById('btnExitApp').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('btnBackToForm').addEventListener('click', function() {
+    document.getElementById('previewPage').style.display = 'none';
+    document.getElementById('formPage').style.display = 'block';
+    document.getElementById('btnExitApp').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ================================================================
+   📄 ساخت متن گزارش
+   ================================================================ */
+function buildReportText(data) {
+    let txt = '📋 گزارش کار خط گرم\n';
+    txt += '━━━━━━━━━━━━━━━━━━\n';
+    txt += `📅 تاریخ: ${data.dateString}\n`;
+    txt += `🏢 امور: ${data.department}\n`;
+    txt += `⚡ فیدر: ${data.feeder}\n`;
+    txt += `🚛 گروه و خودرو: ${data.vehicleGroup}\n`;
+    txt += `👤 سرپرست گروه: ${data.teamLeader}\n`;
+    txt += `👷 برقکار اول: ${data.electrician1}\n`;
+    txt += `👷 برقکار دوم: ${data.electrician2}\n`;
+    txt += `🚗 راننده: ${data.driver}\n`;
+    txt += `📍 آدرس و توضیحات: ${data.addressDescription}\n`;
+    txt += '━━━━━━━━━━━━━━━━━━\n';
+    txt += '🔧 فعالیت‌های انجام شده:\n';
+    data.activities.forEach((a, i) => {
+        txt += `${i + 1}) ${a.name}\n`;
+        txt += `     کد عملیات: ${a.code || '—'} | تعداد: ${a.count} ${a.unit}\n`;
+    });
+    txt += '━━━━━━━━━━━━━━━━━━\n';
+    txt += `⏰ زمان ثبت: ${new Date().toLocaleString('en-GB')}\n`;
+    return txt;
+}
+
+/* ================================================================
+   📋 کپی در کلیپ‌بورد
+   ================================================================ */
+async function copyReportToClipboard(text) {
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) { return false; }
+}
+
+/* ================================================================
+   💬 باز کردن اپ ایتا
+   ================================================================ */
+function openEitaaNativeOnly() {
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isAndroid) {
+        try {
+            window.location.href = 'intent:#Intent;package=ir.eitaa.messenger;end';
+        } catch (e) {}
+    } else if (isIOS) {
+        try {
+            window.location.href = 'eitaa://';
+        } catch (e) {}
+    }
+}
+
+/* ================================================================
+   📤 اشتراک‌گذاری واحد
+   ================================================================ */
+async function shareReport(text, title) {
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: title || 'گزارش کار خط گرم',
+                text: text
+            });
+            return { ok: true, method: 'share' };
+        } catch (err) {
+            if (err.name === 'AbortError') {
+                return { ok: true, method: 'abort' };
+            }
+            console.warn('Web Share خطا:', err);
+        }
+    }
+
+    const copied = await copyReportToClipboard(text);
+    if (copied) {
+        showToast('📋 متن کپی شد — در ایتا Paste کنید');
+    } else {
+        showToast('⚠️ متن را دستی کپی کنید');
+    }
+    openEitaaNativeOnly();
+    return { ok: false, method: 'copy' };
+}
+
+/* ================================================================
+   📤 دکمه اشتراک‌گذاری + ارسال به گوگل شیت
+   ================================================================ */
+document.getElementById('btnShareReport').addEventListener('click', async function() {
+    if (!currentReportData) return;
+
+    const loading = document.getElementById('loadingOverlay');
+    const successMsg = document.getElementById('sendSuccessMsg');
+    const errorMsg = document.getElementById('sendErrorMsg');
+    const exitBtn = document.getElementById('btnExitApp');
+    const btn = this;
+
+    loading.classList.add('show');
+    successMsg.classList.remove('show');
+    errorMsg.classList.remove('show');
+    exitBtn.classList.remove('show');
+    btn.disabled = true;
+
+    const reportText = buildReportText(currentReportData);
+
+    /* ---------- ۱. ارسال به Google Sheets (با Retry) ---------- */
+    let sheetsOK = true;
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+        const res = await fetch(CONFIG.SHEETS_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(currentReportData),
+            redirect: 'follow',
+            signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        const result = await res.json();
+        if (!result.ok) {
+            sheetsOK = false;
+            console.error('خطا از سرور:', result.error);
+        }
+    } catch (err) {
+        console.error('خطا در ارسال به گوگل شیت:', err);
+        sheetsOK = false;
+    }
+
+    loading.classList.remove('show');
+
+    /* ---------- ۲. اشتراک‌گذاری بومی ---------- */
+    const result = await shareReport(reportText, 'گزارش کار خط گرم');
+
+    /* ---------- ۳. پیام نهایی ---------- */
+    if (sheetsOK) {
+        // ✅ گزارش در شیت ثبت شد
+        if (result.method === 'share') {
+            successMsg.innerHTML =
+                '✅ گزارش در گوگل شیت ثبت شد<br>' +
+                '📤 و در اپ اشتراک‌گذاری شد';
+        } else {
+            // method === 'copy' یا 'abort'
+            successMsg.innerHTML =
+                '✅ گزارش در گوگل شیت ثبت شد<br>' +
+                '📋 متن گزارش در <strong>کلیپ‌بورد</strong> کپی شده<br>' +
+                '<span style="font-size:13px;color:#4a5568;font-weight:500;">' +
+                'فقط کافیه توی اپ (ایتا / واتساپ / ...) <strong>Paste</strong> کنی' +
+                '</span>';
+        }
+        successMsg.classList.add('show');
+
+        // ⭐ مخفی کردن دکمه اشتراک‌گذاری
+        btn.style.display = 'none';
+    } else {
+        // ❌ ثبت توی شیت ناموفق
+        errorMsg.classList.add('show');
+        btn.disabled = false;
+    }
+
+    exitBtn.classList.add('show');
+    setTimeout(() => {
+        try { exitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }, 150);
+});
+
+/* ================================================================
+   🚪 خروج از برنامه
+   ================================================================ */
+document.getElementById('btnExitApp').addEventListener('click', function() {
+    try {
+        if (window.Android && typeof window.Android.closeApp === 'function') {
+            window.Android.closeApp();
+            return;
+        }
+        if (window.Android && typeof window.Android.finish === 'function') {
+            window.Android.finish();
+            return;
+        }
+    } catch (e) {}
+
+    try { window.close(); } catch (e) {}
+
+    setTimeout(() => {
+        document.body.innerHTML = `
+            <div class="exit-screen">
+                <div>
+                    <h2>✅ گزارش ثبت شد</h2>
+                    <p>می‌توانید این پنجره را ببندید.</p>
+                </div>
+            </div>
+        `;
+    }, 300);
+});
+
+/* ================================================================
+   🔄 ریست فرم
+   ================================================================ */
+form.addEventListener('reset', function() {
+    setTimeout(() => {
+        document.getElementById('activitiesContainer').innerHTML = '';
+        activityCounter = 0;
+        addActivity();
+        setTodayDate();
+        document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+        document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+        showToast('🔄 فرم پاک شد');
+    }, 10);
+});
+
+document.addEventListener('change', function(e) {
+    if (e.target.matches('select, input, textarea')) {
+        e.target.classList.remove('invalid');
+        const errEl = e.target.parentElement.querySelector('.error-message');
+        if (errEl) errEl.classList.remove('show');
+    }
+});
+</script>
+</body>
+</html>
